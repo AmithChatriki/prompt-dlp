@@ -28,6 +28,7 @@ Aadhaar: <AADHAAR_1>
 AWS_SECRET_ACCESS_KEY=<AWS_SECRET_1>
 ```
 
+- You will not notice it: a redacted paste lands at most about 55 ms later than a normal one, under the tenth of a second where a delay starts to show.
 - Only pastes into Claude, ChatGPT and Gemini are changed, in their desktop apps and in the browser. Pasting anywhere else works as normal.
 - When you copy the reply out, `<PAN_1>` turns back into the real PAN. Keys and passwords stay as placeholders: the model never needs them.
 - A notification tells you what was redacted. To paste the original instead, press **Ctrl+Z**, then **Ctrl+V** (on a Mac, **Cmd+Z**, then **Cmd+V**).

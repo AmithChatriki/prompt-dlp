@@ -17,6 +17,8 @@ Patterns plus each identifier's own checksum (Verhoeff for Aadhaar, Luhn for car
 
 ## How well it works
 
+### Detection
+
 Measured on 628 held-out pastes that the rules were never tuned on. A value only counts as caught if every character of it is redacted.
 
 | Measure | Result |
@@ -28,6 +30,21 @@ Measured on 628 held-out pastes that the rules were never tuned on. A value only
 | Scan time for a 10 KB paste | about 10 ms |
 
 The evaluation set is generated from templates. Real pastes are messier, so treat these numbers as a best case.
+
+### Speed
+
+Measured in the scripted paste test below.
+
+| | Windows 11 | macOS 27 |
+|---|---|---|
+| Extra time a redacted paste takes, p95 | 37 ms | 55 ms |
+| Extra time when there is nothing to redact | about 10 ms | none measurable |
+| A 100 KB paste, from Ctrl+V or Cmd+V to text in the window | 173 ms | 154 ms |
+| Keyboard check per keystroke, p99 | 0.17 ms | 0.93 ms |
+
+Pastes into apps with no AI chat target, such as Notepad, Notes or a terminal, are never held. In a browser the tab is checked first; reading Safari's tab address takes about 13 ms. On Windows, about 2 in 100 redacted pastes took about a second, because another program, usually Windows clipboard history, held the clipboard at that moment and the agent waited and sent the paste again. This did not happen on macOS.
+
+### Paste test
 
 On Windows 11 and on macOS 27, a scripted test pasted 514 times into a test target and a non-target window: every paste went to the right place, the clipboard was restored every time, and the original text never reached the target. Full results are in [eval/results](eval/results/).
 
