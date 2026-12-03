@@ -48,6 +48,6 @@ Notes, TextEdit, Terminal, Safari on a non-AI site, and Comet on a non-AI tab:
 
 ## Known gaps to confirm, not fix
 
-- Edit > Paste and right-click > Paste in a target paste the original. Only keyboard pastes are checked.
+- Edit > Paste, right-click > Paste and picking an entry from Spotlight's clipboard history paste the original. Only keyboard pastes are checked.
 - A copy made by a target app while another app is in front is not restored (ADR-004, decision 6).
 - On a layout that moves V or Z, the key labelled V may not be the one the agent watches.

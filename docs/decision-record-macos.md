@@ -44,6 +44,7 @@ The agent's job is the same on macOS: hold back a paste into a listed AI app, pu
 
 - The user must grant Accessibility (and on recent macOS, Input Monitoring) to the app, once. If the app's code signature changes between versions, macOS may ask again; signing every release with the same Developer ID avoids that (see the open question below).
 - Copy-out from an app in the background is missed (decision 6).
+- Pasting from Spotlight's clipboard history is not checked: Spotlight inserts the text itself, so no Cmd+V reaches the target (seen 2026-12-04).
 - Paste and undo are recognised by key position, as on a US keyboard. On a layout that moves V or Z, such as Dvorak or AZERTY, the key labelled V may not be the one the agent watches. Fixing this means looking up the layout's key codes on the main thread when the layout changes.
 - In the scripted paste test on macOS 27.2.1 (2026-12-03), 514 of 514 pastes were routed correctly with the pasteboard restored each time and no leak. All 173 redacted pastes were read within 5 ms (p95) of the paste being sent; none needed re-sending, and nothing read the promised text before the paste. Tap callback 0.93 ms at p99; added paste delay 55 ms at p95; the tap was never disabled ([results](../eval/results/adapter-macos.md)).
 - Setting up takes three trips to System Settings, more than on Windows, where none are needed. A user who skips paste access gets a warning icon and an unchecked paste, not a broken app.

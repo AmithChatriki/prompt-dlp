@@ -84,7 +84,7 @@ On Windows 11 and on macOS 27, a scripted test pasted 514 times into a test targ
 
 - Names are only recognised after a cue such as "customer name", "Mr" or "Dear". About one name in five is missed, including names in a spreadsheet column.
 - Short passwords with no keyword such as "password" nearby are missed.
-- Only keyboard pastes are checked (Ctrl+V, Ctrl+Shift+V and Shift+Insert on Windows; Cmd+V, Cmd+Shift+V and Cmd+Option+Shift+V on macOS). Right-click paste, the Edit menu, drag-and-drop and typed text are not.
+- Only keyboard pastes are checked (Ctrl+V, Ctrl+Shift+V and Shift+Insert on Windows; Cmd+V, Cmd+Shift+V and Cmd+Option+Shift+V on macOS). Right-click paste, the Edit menu, drag-and-drop, pasting from clipboard history (Spotlight on macOS) and typed text are not.
 - On macOS, the keys are recognised by their position on a US keyboard, so layouts that move V or Z, such as Dvorak, are not handled yet. A reply copied from an AI app while another app is in front does not get its values put back.
 - Browser tabs are recognised by their window title, so a conversation renamed to something without "Claude", "ChatGPT" or "Gemini" in it is missed. Comet is checked by the tab's address instead.
 - The evaluation set is generated from templates. Real pastes are messier, so treat the numbers above as a best case.

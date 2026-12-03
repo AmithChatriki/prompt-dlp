@@ -49,4 +49,5 @@ non-AI tab such as Google Keep:
 ## Known gaps to confirm, not fix
 
 - Right-click > Paste in a target pastes the original. This is a documented limit.
+- Win+V (clipboard history): not yet checked whether a paste from it is redacted. Record the result.
 - A browser tab whose title has been renamed away from the app name is not recognised.
