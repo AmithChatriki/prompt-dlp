@@ -1,0 +1,42 @@
+# Apps where a paste is checked. Shared by every OS adapter.
+#
+# A target matches when the foreground process is one of `process` and, if
+# `title` is set, the window title matches that regular expression. "@browsers"
+# expands to the browser list below. Process names are compared in lower case.
+#
+# Check what the agent sees for any window with:  python -m prompt_dlp where
+
+browsers = ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "arc.exe", "comet.exe"]
+
+# Browsers whose window title does not follow the active tab. For these the
+# agent reads the active tab's address instead and matches it against
+# `address`; every paste into them is held back for that lookup.
+address_browsers = ["comet.exe"]
+
+[[target]]
+name = "Claude Desktop"
+process = ["claude.exe"]
+
+[[target]]
+name = "ChatGPT Desktop"
+process = ["chatgpt.exe"]
+
+# Browser tabs: by title in most browsers, which misses a conversation renamed
+# to something else, and by address in the browsers listed above.
+[[target]]
+name = "Claude in a browser"
+process = ["@browsers"]
+title = '(^|\s[-–—|]\s)Claude(\s[-–—|]\s|$)'
+address = '^(https?://)?claude\.ai([/:?#]|$)'
+
+[[target]]
+name = "ChatGPT in a browser"
+process = ["@browsers"]
+title = '\bChatGPT\b'
+address = '^(https?://)?(chatgpt\.com|chat\.openai\.com)([/:?#]|$)'
+
+[[target]]
+name = "Gemini in a browser"
+process = ["@browsers"]
+title = '\bGemini\b'
+address = '^(https?://)?gemini\.google\.com([/:?#]|$)'

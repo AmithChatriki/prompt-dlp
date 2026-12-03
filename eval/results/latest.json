@@ -1,0 +1,294 @@
+{
+  "run_at": "2026-12-02 10:24 UTC",
+  "commit": "uncommitted",
+  "dataset": "ae489829cf17",
+  "split": "test",
+  "leak_rate": 0.10104529616724739,
+  "fp_ordinary": 0.0,
+  "fp_lookalike": 0.027522935779816515,
+  "spill_rate": 0.007481296758104738,
+  "spill": [
+    6,
+    802
+  ],
+  "leaked_pastes": [
+    29,
+    287
+  ],
+  "pastes": 628,
+  "segments": {
+    "entity": {
+      "AADHAAR": [
+        49,
+        49
+      ],
+      "ADDRESS_IN": [
+        30,
+        39
+      ],
+      "ANTHROPIC_KEY": [
+        41,
+        41
+      ],
+      "AWS_KEY": [
+        44,
+        44
+      ],
+      "AWS_SECRET": [
+        43,
+        43
+      ],
+      "CARD": [
+        31,
+        33
+      ],
+      "CONN_STRING": [
+        39,
+        39
+      ],
+      "EMAIL": [
+        46,
+        46
+      ],
+      "GENERIC_SECRET": [
+        41,
+        51
+      ],
+      "GITHUB_TOKEN": [
+        34,
+        35
+      ],
+      "GSTIN": [
+        45,
+        46
+      ],
+      "IFSC": [
+        46,
+        46
+      ],
+      "JWT": [
+        29,
+        30
+      ],
+      "OPENAI_KEY": [
+        38,
+        38
+      ],
+      "PAN": [
+        36,
+        36
+      ],
+      "PERSON": [
+        40,
+        49
+      ],
+      "PHONE_IN": [
+        45,
+        45
+      ],
+      "PRIVATE_KEY": [
+        34,
+        35
+      ],
+      "SLACK_TOKEN": [
+        44,
+        44
+      ],
+      "UPI_ID": [
+        44,
+        44
+      ]
+    },
+    "context": {
+      "code": [
+        219,
+        220
+      ],
+      "logs": [
+        206,
+        222
+      ],
+      "prose": [
+        157,
+        171
+      ],
+      "tables": [
+        217,
+        220
+      ]
+    },
+    "difficulty": {
+      "clean": [
+        329,
+        344
+      ],
+      "obfuscated": [
+        224,
+        228
+      ],
+      "split": [
+        246,
+        261
+      ]
+    }
+  },
+  "false_positives": {
+    "ordinary": [
+      0,
+      232
+    ],
+    "lookalike": [
+      3,
+      109
+    ]
+  },
+  "latency_ms": {
+    "1kb": {
+      "p50_ms": 1.0626029999798448,
+      "p95_ms": 1.1351674500190256
+    },
+    "10kb": {
+      "p50_ms": 10.016869000025963,
+      "p95_ms": 10.484424900062093
+    },
+    "100kb": {
+      "p50_ms": 149.96884099997487,
+      "p95_ms": 185.60727724999987
+    }
+  },
+  "gates": [
+    {
+      "gate": "recall checksum clean",
+      "value": 1.0,
+      "n": 49,
+      "threshold": 0.99,
+      "pass": true
+    },
+    {
+      "gate": "recall checksum obfuscated",
+      "value": 1.0,
+      "n": 41,
+      "threshold": 0.95,
+      "pass": true
+    },
+    {
+      "gate": "recall checksum split",
+      "value": 0.9210526315789473,
+      "n": 38,
+      "threshold": 0.9,
+      "pass": true
+    },
+    {
+      "gate": "recall prefix_secret clean",
+      "value": 1.0,
+      "n": 99,
+      "threshold": 0.99,
+      "pass": true
+    },
+    {
+      "gate": "recall prefix_secret obfuscated",
+      "value": 1.0,
+      "n": 81,
+      "threshold": 0.9,
+      "pass": true
+    },
+    {
+      "gate": "recall prefix_secret split",
+      "value": 0.9655172413793104,
+      "n": 87,
+      "threshold": 0.9,
+      "pass": true
+    },
+    {
+      "gate": "recall format_only clean",
+      "value": 1.0,
+      "n": 84,
+      "threshold": 0.97,
+      "pass": true
+    },
+    {
+      "gate": "recall format_only obfuscated",
+      "value": 1.0,
+      "n": 67,
+      "threshold": 0.9,
+      "pass": true
+    },
+    {
+      "gate": "recall format_only split",
+      "value": 1.0,
+      "n": 66,
+      "threshold": 0.85,
+      "pass": true
+    },
+    {
+      "gate": "recall contextual_secret clean",
+      "value": 0.9111111111111111,
+      "n": 45,
+      "threshold": 0.85,
+      "pass": true
+    },
+    {
+      "gate": "recall contextual_secret obfuscated",
+      "value": 0.8974358974358975,
+      "n": 39,
+      "threshold": 0.75,
+      "pass": true
+    },
+    {
+      "gate": "recall contextual_secret split",
+      "value": 0.9591836734693877,
+      "n": 49,
+      "threshold": 0.7,
+      "pass": true
+    },
+    {
+      "gate": "recall person clean",
+      "value": 0.8163265306122449,
+      "n": 49,
+      "threshold": 0.8,
+      "pass": true
+    },
+    {
+      "gate": "recall address clean",
+      "value": 0.8888888888888888,
+      "n": 18,
+      "threshold": 0.7,
+      "pass": true
+    },
+    {
+      "gate": "recall address split",
+      "value": 0.6666666666666666,
+      "n": 21,
+      "threshold": 0.6,
+      "pass": true
+    },
+    {
+      "gate": "false positives ordinary",
+      "value": 0.0,
+      "n": 232,
+      "threshold": 0.02,
+      "pass": true
+    },
+    {
+      "gate": "false positives lookalike",
+      "value": 0.027522935779816515,
+      "n": 109,
+      "threshold": 0.1,
+      "pass": true
+    },
+    {
+      "gate": "spill past the value",
+      "value": 0.007481296758104738,
+      "n": 802,
+      "threshold": 0.03,
+      "pass": true
+    },
+    {
+      "gate": "p95 latency 10 KB (ms)",
+      "value": 10.484424900062093,
+      "n": 30,
+      "threshold": 30,
+      "pass": true
+    }
+  ]
+}

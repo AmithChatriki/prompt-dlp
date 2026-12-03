@@ -1,0 +1,22 @@
+{
+  "ticket": {
+    "label": "Support ticket",
+    "note": "A KYC complaint pasted in full. The invoice number stays: a reference word comes right before it.",
+    "text": "Customer Mr. Arjun Mehta says KYC keeps failing after he updated his details.\n\nPAN: AKMPR4821K\nAadhaar: 7260 1815 9082\nMobile +91 98450 12763, UPI arjun.mehta@okhdfcbank\nAddress: Flat 302, Lakeview Residency\nIndiranagar, Bengaluru 560038\n\nHis invoice no 9876543210 from last month is unaffected.\nCan you draft a reply telling him what to re-upload?"
+  },
+  "env": {
+    "label": ".env file",
+    "note": "Pasted while asking why a service will not start. The AWS documentation's example key is public, so it stays.",
+    "text": "Why does the billing worker crash on start with this config?\n\nLOG_LEVEL=info\nAWS_REGION=ap-south-1\nAWS_ACCESS_KEY_ID=ASIAEFR6EDT4SYWB5WKH\nAWS_SECRET_ACCESS_KEY=/hBKqFYY/kv5ZJr3J1TWDtkwtDDb+xHKas1VOqg6\nANTHROPIC_API_KEY=sk-ant-api03-YYZYn9ZhyiA4uoRgnatmUdjAWtGSU8po-799NksnRH9ucAUsdMlHUvTCQCyEZDz_TddJ8HyS5SUkCnD8zRA9a9SkpXz9wAA\nDATABASE_URL=postgresql://billing:Tq7#vLm2pX9w@db.staging.internal:5432/billing\nGITHUB_TOKEN=ghs_vfZ8UzDzV8fUkkibjL5DZPjN0MEQ7wjJJiba\n# from the AWS docs, safe to share: AKIAIOSFODNN7EXAMPLE"
+  },
+  "log": {
+    "label": "Server log",
+    "note": "Values as logs mangle them: full-width characters, a wrapped card number, a hidden zero-width space, odd grouping. The commit hash stays.",
+    "text": "2026-11-28T10:14:02Z ERROR [kyc] verification failed pan=ａｋｍｐｒ４８２１ｋ\n2026-11-28T10:14:02Z WARN [payments] card_number=6521 5276 01\n  89 5559 declined\n2026-11-28T10:14:03Z DEBUG [auth] slack_token=xoxb-826330434​839-5486205798682-IjHGb3CXlMaXZjljENUhJduR\n2026-11-28T10:14:03Z INFO [deploy] commit 99fc73fc261978801644b72d2a6c1e0d4f5a7b31\n2026-11-28T10:14:04Z INFO [kyc] aadhaar_no=72-60-18-15-90-82"
+  },
+  "sheet": {
+    "label": "KYC sheet",
+    "note": "Rows copied from a spreadsheet. Names in a table column have no cue in front of them, so they pass through.",
+    "text": "name,pan,gstin,ifsc,phone,city\nPriya Raghavan,AKMPR4821K,37DHUGB9960H1Z6,HDFC0001234,9845012763,Kochi\nRohit Bansal,BCNBC3186B,27AAPFU0939F1ZV,ICIC0004567,+91 70221 88410,Pune"
+  }
+}

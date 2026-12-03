@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt-dlp"
+dynamic = ["version"]
+description = "Redacts sensitive data from pastes into AI chat apps, on-device."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6.100", "faker>=25"]
+# The tray app, and UI Automation for browsers matched by address. None of
+# them makes network calls.
+windows = ["pystray>=0.19", "pillow>=10", "uiautomation>=2.0"]
+
+[project.scripts]
+prompt-dlp = "prompt_dlp.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "prompt_dlp.__version__"}
+
+[tool.setuptools.package-data]
+prompt_dlp = ["targets.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

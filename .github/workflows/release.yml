@@ -1,0 +1,69 @@
+# Builds the Windows installer and attaches it to a GitHub Release.
+# Push a tag matching the version in src/prompt_dlp/__init__.py:
+#   git tag v0.1.0 && git push origin v0.1.0
+# Running it by hand (Actions > Release > Run workflow) builds the installer
+# as a downloadable artifact without making a release.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -e ".[dev,windows]" pyinstaller
+
+      - name: Version matches the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = python -c "import prompt_dlp; print(prompt_dlp.__version__)"
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match version $version" }
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Build the app
+        run: |
+          python packaging/make_icon.py
+          python -m PyInstaller --noconfirm --clean --distpath dist --workpath build packaging/prompt-dlp.spec
+
+      - name: Self-test the built app
+        shell: pwsh
+        run: |
+          $test = Start-Process dist\prompt-dlp\prompt-dlp.exe -ArgumentList "selftest" -Wait -PassThru
+          Get-Content "$env:LOCALAPPDATA\PromptDLP\selftest.log"
+          if ($test.ExitCode -ne 0) { throw "The built app failed its self-test." }
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          $version = python -c "import prompt_dlp; print(prompt_dlp.__version__)"
+          & $iscc "/DAppVersion=$version" packaging\installer.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: dist/installer/*.exe
+
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: dist/installer/*.exe
+          generate_release_notes: true

@@ -1,0 +1,47 @@
+# Provisional until the first baseline run. Change only with a row in results/history.md.
+
+[groups]
+checksum = ["AADHAAR", "CARD", "GSTIN"]
+prefix_secret = ["AWS_KEY", "ANTHROPIC_KEY", "OPENAI_KEY", "GITHUB_TOKEN", "SLACK_TOKEN", "PRIVATE_KEY", "JWT"]
+format_only = ["PAN", "IFSC", "UPI_ID", "PHONE_IN", "EMAIL"]
+contextual_secret = ["AWS_SECRET", "CONN_STRING", "GENERIC_SECRET"]
+person = ["PERSON"]
+address = ["ADDRESS_IN"]
+
+[recall.checksum]
+clean = 0.99
+obfuscated = 0.95
+split = 0.90
+
+[recall.prefix_secret]
+clean = 0.99
+obfuscated = 0.90
+split = 0.90
+
+[recall.format_only]
+clean = 0.97
+obfuscated = 0.90
+split = 0.85
+
+[recall.contextual_secret]
+clean = 0.85
+obfuscated = 0.75
+split = 0.70
+
+[recall.person]
+clean = 0.80
+
+[recall.address]
+clean = 0.70
+split = 0.60
+
+[false_positive_rate]
+ordinary = 0.02
+lookalike = 0.10
+
+[latency_p95_ms]
+pattern_tier_10kb = 30
+
+# Share of findings that reach past their value onto neighbouring text.
+[spill_rate]
+maximum = 0.03

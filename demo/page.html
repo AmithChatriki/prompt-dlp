@@ -1,0 +1,408 @@
+<title>Prompt DLP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one ledger column. The demo is a two-sheet spread (what you copied,
+   what the AI app receives), then the evaluation as caught/leaked ledgers. */
+:root {
+  --paper: #F3EFE6;
+  --sheet: #FBF9F4;
+  --ink: #1D1C1A;
+  --ink-2: #5E5950;
+  --rule: #D6CFC1;
+  --bar: #111111;
+  --bar-text: #F3EFE6;
+  --amber: #D9A030;
+  --brick: #A63A2B;
+  --olive: #5F7337;
+  --marker: rgba(217, 160, 48, 0.42);
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-text: "Public Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #191714; --sheet: #211E1A; --ink: #ECE5D8; --ink-2: #A39C8F; --rule: #3A352E;
+    --bar: #E6DDCB; --bar-text: #15130F; --amber: #E0A93C; --brick: #D2604B; --olive: #9AAE62;
+    --marker: rgba(224, 169, 60, 0.38);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #191714; --sheet: #211E1A; --ink: #ECE5D8; --ink-2: #A39C8F; --rule: #3A352E;
+  --bar: #E6DDCB; --bar-text: #15130F; --amber: #E0A93C; --brick: #D2604B; --olive: #9AAE62;
+  --marker: rgba(224, 169, 60, 0.38);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--font-text);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 68rem; margin: 0 auto; padding-block: 2.5rem 4rem; display: grid; gap: 3.5rem; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.6rem; line-height: 1.2; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+.small { font-size: 0.84rem; color: var(--ink-2); }
+.eyebrow { font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+.mono { font-family: var(--font-mono); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Masthead */
+.masthead { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem; align-items: end; border-bottom: 2px solid var(--ink); padding-bottom: 1.5rem; }
+.masthead h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1; letter-spacing: -0.01em; }
+.masthead .lede { margin-top: 0.9rem; max-width: 36rem; font-size: 1.06rem; }
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.figure { display: grid; gap: 0.2rem; align-content: start; }
+.figure b { font-family: var(--font-display); font-weight: 500; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.figure span { font-size: 0.8rem; color: var(--ink-2); line-height: 1.35; }
+
+/* Demo */
+.section-head { display: grid; gap: 0.4rem; margin-bottom: 1.25rem; }
+.samples { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--ink); width: fit-content; max-width: 100%; }
+.samples button {
+  font: 500 0.88rem var(--font-text); color: var(--ink); background: transparent; border: 0;
+  border-right: 1px solid var(--ink); padding: 0.5rem 0.9rem; cursor: pointer;
+}
+.samples button:last-child { border-right: 0; }
+.samples button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.sample-note { margin-top: 0.7rem; max-width: 46rem; }
+.spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; margin-top: 1.25rem; }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--rule); }
+.sheet-head h3 { font-size: 1.05rem; }
+.sheet-body { padding: 1rem; min-width: 0; }
+textarea, .rendered {
+  font: 400 0.84rem/1.6 var(--font-mono); color: var(--ink); width: 100%; box-sizing: border-box;
+  white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
+}
+/* Grows with its content (see fitSource), so the sample never scrolls inside the box. */
+textarea { min-height: 17rem; resize: none; overflow: hidden; border: 0; background: transparent; padding: 0; }
+textarea:focus-visible { outline-offset: 6px; }
+.rendered { min-height: 17rem; }
+/* The bar keeps the surrounding text size so the placeholder reads as part of
+   the line. On a dark page it is light, so it still stands out as a solid block. */
+.bar {
+  background: var(--bar); color: var(--bar-text); padding: 0.08em 0.35em; border-radius: 2px;
+  font-weight: 500; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.bar.drop { animation: drop 360ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes drop { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.notice { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; padding: 0.7rem 1rem; border-top: 1px solid var(--rule); font-size: 0.86rem; }
+.notice strong { font-weight: 600; }
+.notice .clean { color: var(--olive); font-weight: 600; }
+
+.copyout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; margin-top: 1.25rem; }
+.mark { background: linear-gradient(transparent 52%, var(--marker) 52%); }
+.toggle { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.86rem; cursor: pointer; }
+.toggle input { accent-color: var(--ink); width: 1rem; height: 1rem; margin: 0; }
+
+/* Results */
+.results { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.key { display: flex; flex-wrap: wrap; gap: 1.1rem; font-size: 0.8rem; color: var(--ink-2); }
+.key i { display: inline-block; width: 0.8rem; height: 0.8rem; vertical-align: -0.1rem; margin-right: 0.35rem; }
+.ledger { display: grid; gap: 0.15rem; }
+.ledger-group { font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; padding-top: 0.9rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.25rem; margin-bottom: 0.2rem; }
+.row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 5.5rem; gap: 0.75rem; align-items: center; font-size: 0.88rem; min-height: 1.6rem; }
+.track { height: 0.7rem; background: var(--brick); display: flex; }
+.track .caught { background: var(--amber); height: 100%; }
+.count { font-variant-numeric: tabular-nums; text-align: right; font-size: 0.82rem; }
+.count .pct { color: var(--ink-2); margin-left: 0.4rem; }
+.side { display: grid; gap: 2rem; }
+.stat-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.stat-table th, .stat-table td { text-align: left; padding: 0.4rem 0; border-bottom: 1px solid var(--rule); }
+.stat-table td:last-child, .stat-table th:last-child { text-align: right; }
+.stat-table th { font-weight: 600; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.misses { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.55rem; font-size: 0.92rem; max-width: 40rem; }
+.misses code { font-family: var(--font-mono); font-size: 0.8rem; background: var(--sheet); border: 1px solid var(--rule); padding: 0 0.25rem; overflow-wrap: anywhere; }
+footer { border-top: 2px solid var(--ink); padding-top: 1rem; display: grid; gap: 0.4rem; max-width: 46rem; }
+
+@media (max-width: 860px) {
+  .masthead, .results { grid-template-columns: minmax(0, 1fr); }
+  .spread, .copyout { grid-template-columns: minmax(0, 1fr); }
+  textarea, .rendered { min-height: 12rem; }
+}
+@media (max-width: 480px) {
+  .row { grid-template-columns: 7.2rem minmax(0, 1fr) 4.6rem; gap: 0.5rem; font-size: 0.82rem; }
+  .count .pct { display: none; }
+  .figure b { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bar.drop { animation: none; } }
+</style>
+
+<div class="page">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Paste-time redaction for AI chat apps</p>
+      <h1>Prompt DLP</h1>
+      <p class="lede">A desktop agent that redacts keys, passwords and Indian identifiers from what you paste into Claude, ChatGPT or Gemini, then puts the real values back when you copy the reply out. Detection runs on your machine, with no model and no network calls.</p>
+    </div>
+    <div class="figures" id="figures" aria-label="Held-out results"></div>
+  </header>
+
+  <section aria-labelledby="demo-title">
+    <div class="section-head">
+      <h2 id="demo-title">Paste something</h2>
+      <p class="small">Pick a sample or edit the text. The same engine that was evaluated scans it here, in your browser. Sample values are synthetic: checksum-valid, issued to no one.</p>
+    </div>
+    <div class="samples" role="group" aria-label="Sample pastes" id="samples"></div>
+    <p class="sample-note small" id="sample-note"></p>
+
+    <div class="spread">
+      <div class="sheet">
+        <div class="sheet-head"><h3>You copied</h3><span class="small">editable</span></div>
+        <div class="sheet-body"><textarea id="source" spellcheck="false" aria-label="Text you copied"></textarea></div>
+        <div class="notice small" id="source-meta"></div>
+      </div>
+      <div class="sheet">
+        <div class="sheet-head"><h3>The AI app receives</h3><span class="small">after Ctrl+V</span></div>
+        <div class="sheet-body"><pre class="rendered" id="redacted" aria-live="polite"></pre></div>
+        <div class="notice" id="notice"></div>
+      </div>
+    </div>
+
+    <div class="copyout">
+      <div class="sheet">
+        <div class="sheet-head"><h3>A reply that uses the placeholders</h3></div>
+        <div class="sheet-body"><pre class="rendered" id="reply"></pre></div>
+        <div class="notice small"><span>The model only ever sees placeholders.</span></div>
+      </div>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3>What you get when you copy it out</h3>
+          <label class="toggle" for="restore-secrets"><input type="checkbox" id="restore-secrets"> Restore secrets too</label>
+        </div>
+        <div class="sheet-body"><pre class="rendered" id="restored"></pre></div>
+        <div class="notice small" id="restore-note"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="results-title">
+    <div class="section-head">
+      <h2 id="results-title">How it scored</h2>
+      <p class="small" id="results-meta"></p>
+    </div>
+    <div class="results">
+      <div>
+        <div class="key"><span><i style="background: var(--amber)"></i>caught, every character redacted</span><span><i style="background: var(--brick)"></i>leaked, in whole or part</span></div>
+        <div class="ledger" id="by-entity"></div>
+      </div>
+      <div class="side">
+        <div>
+          <h3>By how the value was written</h3>
+          <div class="ledger" id="by-difficulty"></div>
+        </div>
+        <div>
+          <h3>By where it was pasted from</h3>
+          <div class="ledger" id="by-context"></div>
+        </div>
+        <table class="stat-table" id="benign"></table>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="misses-title">
+    <div class="section-head"><h2 id="misses-title">Where it misses</h2></div>
+    <ul class="misses">
+      <li>Names with nothing in front of them, such as <code>lookup failed for Kavya Dhaliwal</code>. A name is only taken after a cue like "customer name", "Mr" or "Dear", so names in a spreadsheet column pass through.</li>
+      <li>Short passwords with no keyword nearby, such as <code>Use qhXOPeX0WjGu for now</code>. Treating every mixed-case token as a password would redact identifiers in code.</li>
+      <li>A value wrapped exactly at its own space, such as a card split between <code>0189</code> and the next line. The rejoined text loses the space and no longer matches the card layout.</li>
+      <li>Anything not pasted with Ctrl+V: the right-click menu, the Edit menu, drag-and-drop, typed text, and images.</li>
+    </ul>
+  </section>
+
+  <footer class="small">
+    <p id="method"></p>
+    <p>Placeholders live in memory only and expire after 30 minutes. Secrets are not restored on copy-out unless you ask: the model never needs the real key, and a reply can be steered into putting a key placeholder inside a link.</p>
+  </footer>
+</div>
+
+<script>/*@ENGINE@*/</script>
+<script>
+const SAMPLES = /*@SAMPLES@*/;
+const RESULTS = /*@RESULTS@*/;
+
+const NAMES = {
+  AADHAAR: "Aadhaar", PAN: "PAN", GSTIN: "GSTIN", IFSC: "IFSC", UPI_ID: "UPI ID", PHONE_IN: "Phone",
+  CARD: "Card number", AWS_KEY: "AWS access key", AWS_SECRET: "AWS secret", ANTHROPIC_KEY: "Anthropic key",
+  OPENAI_KEY: "OpenAI key", GITHUB_TOKEN: "GitHub token", SLACK_TOKEN: "Slack token", PRIVATE_KEY: "Private key",
+  JWT: "Session token", CONN_STRING: "Connection string", GENERIC_SECRET: "Password", EMAIL: "Email",
+  PERSON: "Name", ADDRESS_IN: "Address",
+};
+const GROUPS = [
+  ["Indian identifiers", ["AADHAAR", "PAN", "GSTIN", "IFSC", "UPI_ID", "PHONE_IN"]],
+  ["Payment", ["CARD"]],
+  ["Credentials", ["AWS_KEY", "AWS_SECRET", "ANTHROPIC_KEY", "OPENAI_KEY", "GITHUB_TOKEN", "SLACK_TOKEN", "PRIVATE_KEY", "JWT", "CONN_STRING", "GENERIC_SECRET"]],
+  ["Contact and identity", ["EMAIL", "PERSON", "ADDRESS_IN"]],
+];
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "style") node.style.cssText = v;
+    else node.setAttribute(k, v);
+  }
+  for (const kid of kids) node.append(kid);
+  return node;
+};
+const pct = (h, n) => (n ? (100 * h / n).toFixed(1).replace(/\.0$/, "") + "%" : "n/a");
+
+let current = Object.keys(SAMPLES)[0];
+let map = null;
+let animateNext = true;
+
+function renderSamples() {
+  const group = $("samples");
+  for (const [key, sample] of Object.entries(SAMPLES)) {
+    const b = el("button", { type: "button", id: "sample-" + key, "aria-pressed": String(key === current) }, sample.label);
+    b.addEventListener("click", () => load(key));
+    group.append(b);
+  }
+}
+
+function load(key) {
+  current = key;
+  for (const b of $("samples").children) b.setAttribute("aria-pressed", String(b.id === "sample-" + key));
+  $("sample-note").textContent = SAMPLES[key].note;
+  $("source").value = SAMPLES[key].text;
+  animateNext = true;
+  update();
+}
+
+function fitSource() {
+  const box = $("source");
+  box.style.height = "auto";
+  box.style.height = box.scrollHeight + "px";
+}
+
+function update() {
+  fitSource();
+  const text = $("source").value;
+  const t0 = performance.now();
+  const findings = PromptDLP.scan(text);
+  const ms = performance.now() - t0;
+
+  // A fresh map per scan keeps the demo's numbering from 1. The desktop app
+  // keeps one map per session, so the same value keeps its placeholder.
+  map = new PromptDLP.PlaceholderMap();
+  const redacted = map.redact(text, findings);
+
+  // Bars drop in one after another when a sample loads; while typing they
+  // just appear, so editing does not replay the animation on every key.
+  let i = 0;
+  $("redacted").replaceChildren(...pieces(redacted).map((p) =>
+    p.placeholder ? el("span", { class: animateNext ? "bar drop" : "bar", style: "--i:" + i++ }, p.text) : p.text));
+  animateNext = false;
+
+  const notice = $("notice");
+  notice.replaceChildren();
+  if (findings.length) {
+    const kinds = [...new Set(findings.map((f) => NAMES[f.entity] || f.entity))];
+    notice.append(el("span", {}, el("strong", {}, `Redacted ${findings.length}: `), kinds.join(", ")));
+  } else {
+    notice.append(el("span", { class: "clean" }, "Nothing to redact. The paste goes through unchanged."));
+  }
+  notice.append(el("span", { class: "small mono" }, `scanned in ${ms < 1 ? ms.toFixed(2) : ms.toFixed(1)} ms`));
+  $("source-meta").textContent = `${[...text].length.toLocaleString()} characters`;
+
+  renderReply(findings, redacted);
+}
+
+function renderReply(findings, redacted) {
+  const labels = [...new Set(redacted.match(/<[A-Z_]+_\d+>/g) || [])];
+  const entityOf = (l) => l.slice(1, l.lastIndexOf("_"));
+  const hasSecret = labels.some((l) => PromptDLP.SECRET_ENTITIES.has(entityOf(l)));
+  const reply = labels.length
+    ? "Here is what I worked from:\n\n" + labels.map((l) => `  ${NAMES[entityOf(l)] || "Value"}: ${l}`).join("\n") +
+      (hasSecret ? "\n\nIf any of these credentials were real, rotate them before sharing this thread." : "")
+    : "Nothing was redacted, so there is nothing to put back.";
+  $("reply").replaceChildren(...pieces(reply).map((p) => (p.placeholder ? el("span", { class: "bar" }, p.text) : p.text)));
+
+  // Restore placeholder by placeholder, so a value that came back is marked
+  // and one that stayed redacted is still a bar.
+  const withSecrets = $("restore-secrets").checked;
+  $("restored").replaceChildren(...pieces(reply).map((p) => {
+    if (!p.placeholder) return p.text;
+    const back = map.restore(p.text, withSecrets);
+    return back === p.text ? el("span", { class: "bar" }, p.text) : el("span", { class: "mark" }, back);
+  }));
+  const secretsKept = labels.filter((l) => PromptDLP.SECRET_ENTITIES.has(l.slice(1, l.lastIndexOf("_")))).length;
+  $("restore-note").textContent = labels.length === 0 ? "" :
+    withSecrets ? "Secrets restored because you asked. Personal data is restored by default." :
+    secretsKept ? `${secretsKept} secret${secretsKept > 1 ? "s" : ""} kept as placeholders. Personal data is put back.` :
+    "Every value put back.";
+}
+
+function pieces(text) {
+  return text.split(/(<[A-Z_]+_\d+>)/).filter(Boolean).map((part) => ({ text: part, placeholder: /^<[A-Z_]+_\d+>$/.test(part) }));
+}
+
+function ledgerRow(label, hits, total) {
+  const row = el("div", { class: "row" });
+  row.append(el("span", {}, label));
+  const track = el("div", { class: "track", role: "img", "aria-label": `${label}: ${hits} of ${total} caught` });
+  track.append(el("div", { class: "caught", style: `width:${total ? (100 * hits / total) : 0}%` }));
+  row.append(track);
+  const count = el("span", { class: "count" }, `${hits}/${total}`);
+  count.append(el("span", { class: "pct" }, pct(hits, total)));
+  row.append(count);
+  return row;
+}
+
+function renderResults() {
+  const r = RESULTS;
+  const fig = $("figures");
+  const [ordHits, ordTotal] = r.false_positives.ordinary;
+  fig.append(
+    el("div", { class: "figure" }, el("b", {}, pct(r.leaked, r.positive)), el("span", {}, "of held-out pastes let a sensitive value through")),
+    el("div", { class: "figure" }, el("b", {}, `${ordHits} of ${ordTotal}`), el("span", {}, "ordinary pastes redacted by mistake")),
+    el("div", { class: "figure" }, el("b", {}, `${r.gates_passed} of ${r.gates_total}`), el("span", {}, "evaluation gates passed")),
+  );
+  $("results-meta").textContent =
+    `Held-out set of ${r.pastes} synthetic pastes in four contexts (prose, code, logs, tables), each value clean, obfuscated or wrapped across lines. ` +
+    `A value counts as caught only if every character is redacted. Run ${r.run_at}, dataset ${r.dataset}.`;
+
+  const byEntity = $("by-entity");
+  for (const [group, entities] of GROUPS) {
+    byEntity.append(el("div", { class: "ledger-group" }, group));
+    for (const e of entities) {
+      const [h, n] = r.segments.entity[e] || [0, 0];
+      byEntity.append(ledgerRow(NAMES[e], h, n));
+    }
+  }
+  const diffNames = { clean: "As issued", obfuscated: "Obfuscated", split: "Wrapped across lines" };
+  for (const k of ["clean", "obfuscated", "split"]) $("by-difficulty").append(ledgerRow(diffNames[k], ...r.segments.difficulty[k]));
+  const ctxNames = { prose: "Prose", code: "Code and config", logs: "Logs", tables: "Tables" };
+  for (const k of ["prose", "code", "logs", "tables"]) $("by-context").append(ledgerRow(ctxNames[k], ...r.segments.context[k]));
+
+  const [lkHits, lkTotal] = r.false_positives.lookalike;
+  $("benign").append(
+    el("thead", {}, el("tr", {}, el("th", {}, "Pastes with nothing sensitive"), el("th", {}, "Redacted"))),
+    el("tbody", {},
+      el("tr", {}, el("td", {}, "Ordinary text"), el("td", {}, `${ordHits} of ${ordTotal}`)),
+      el("tr", {}, el("td", {}, "Look-alikes: order numbers, hashes, ISBNs, test cards"), el("td", {}, `${lkHits} of ${lkTotal}`)),
+      el("tr", {}, el("td", {}, "Findings that reached past their value"), el("td", {}, pct(r.spill[0], r.spill[1]))),
+      el("tr", {}, el("td", {}, "Scan time for 10 KB, p95"), el("td", {}, `${r.p95_10kb_ms.toFixed(1)} ms`)),
+    ),
+  );
+  $("method").textContent =
+    `The engine on this page is a JavaScript port of the Python original, checked against it on all ${r.parity_pastes.toLocaleString()} evaluation pastes. ` +
+    `Nothing you type here is sent anywhere. Scan times above are the Python engine's; the notice shows this browser's.`;
+}
+
+renderSamples();
+renderResults();
+$("source").addEventListener("input", update);
+$("restore-secrets").addEventListener("change", update);
+window.addEventListener("resize", fitSource);
+load(current);
+</script>
