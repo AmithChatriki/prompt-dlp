@@ -108,3 +108,7 @@ Pushing a tag such as `v0.1.0` builds the installer on GitHub Actions and publis
 - [Threat model](docs/threat-model.md): what it protects against, and what it does not
 - [Evaluation design](docs/evaluation.md): how detection is measured
 - [Windows agent](docs/decision-record-windows.md) and [packaging](docs/decision-record-packaging.md)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
