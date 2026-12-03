@@ -7,4 +7,5 @@ __pycache__/
 build/
 dist/
 packaging/prompt-dlp.ico
+packaging/prompt-dlp.png
 .DS_Store

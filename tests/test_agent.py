@@ -197,3 +197,11 @@ def test_undo_or_repaste_too_late_is_redacted():
     agent.on_undo(CLAUDE)
     clock.now += REPASTE_WITHIN_SECONDS + 1
     assert agent.on_paste(CLAUDE).action == "redacted"
+
+
+def test_notices_name_the_platform_keys():
+    agent, platform = make(SECRET_PASTE)
+    platform.shortcuts = ("Cmd+Z", "Cmd+V")
+    agent = type(agent)(platform, agent.targets)
+    agent.on_paste(CLAUDE)
+    assert "press Cmd+Z, then Cmd+V" in platform.notices[0]

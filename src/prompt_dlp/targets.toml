@@ -3,23 +3,34 @@
 # A target matches when the foreground process is one of `process` and, if
 # `title` is set, the window title matches that regular expression. "@browsers"
 # expands to the browser list below. Process names are compared in lower case.
+# On Windows a process is its executable name; on macOS it is the app's bundle
+# ID, which does not change with the app's language or install location.
 #
 # Check what the agent sees for any window with:  python -m prompt_dlp where
 
-browsers = ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "arc.exe", "comet.exe"]
+browsers = [
+    # Windows
+    "chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "arc.exe", "comet.exe",
+    # macOS. Comet's title follows the tab here (checked 2026-12-03), unlike
+    # on Windows, so it is matched by title and is not on the address list.
+    "com.apple.safari", "com.google.chrome", "ai.perplexity.comet",
+]
 
-# Browsers whose window title does not follow the active tab. For these the
-# agent reads the active tab's address instead and matches it against
-# `address`; every paste into them is held back for that lookup.
-address_browsers = ["comet.exe"]
+# Browsers matched on the active tab's address instead of the window title,
+# against each target's `address`; every paste into them is held back for
+# that lookup. Comet on Windows keeps a fixed title. Safari's title is the
+# page's own title, which for claude.ai's sign-in page is "... | Claude.ai"
+# and for a renamed conversation may not name the site at all; its address
+# reads in about 13 ms (checked 2026-12-03).
+address_browsers = ["comet.exe", "com.apple.safari"]
 
 [[target]]
 name = "Claude Desktop"
-process = ["claude.exe"]
+process = ["claude.exe", "com.anthropic.claudefordesktop"]
 
 [[target]]
 name = "ChatGPT Desktop"
-process = ["chatgpt.exe"]
+process = ["chatgpt.exe", "com.openai.codex"]  # the macOS app's bundle ID, read with `where`
 
 # Browser tabs: by title in most browsers, which misses a conversation renamed
 # to something else, and by address in the browsers listed above.

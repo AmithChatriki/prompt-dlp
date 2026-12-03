@@ -55,6 +55,8 @@ class Agent:
     ):
         self.platform = platform
         self.targets = targets
+        # The keys named in notices: Ctrl on Windows, Cmd on macOS.
+        self.undo_key, self.paste_key = getattr(platform, "shortcuts", ("Ctrl+Z", "Ctrl+V"))
         self.placeholders = placeholders or PlaceholderMap()
         self._clock = clock
         self._lock = threading.Lock()
@@ -126,11 +128,11 @@ class Agent:
         if delivered:
             with self._lock:
                 self._last_redacted = (_window_key(window), _digest(text), self._clock())
-            self.platform.notify(f"{summary(counts)}. To paste the original instead, press Ctrl+Z, then Ctrl+V.")
+            self.platform.notify(f"{summary(counts)}. To paste the original instead, press {self.undo_key}, then {self.paste_key}.")
         else:
             # The app never read the clipboard, so nothing was pasted. Say so
             # rather than report a redaction the user cannot see.
-            self.platform.notify(f"The paste did not go through to {target}. Press Ctrl+V again.")
+            self.platform.notify(f"The paste did not go through to {target}. Press {self.paste_key} again.")
         # Types and counts only: the log must never become a copy of the paste.
         log.info(
             "paste target=%s action=redacted delivered=%s chars=%d scan_ms=%.1f entities=%s",

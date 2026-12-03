@@ -50,3 +50,34 @@ def test_title_browsers_are_unaffected_by_address_matching():
     edge = Window("msedge.exe", "ChatGPT - Microsoft Edge")
     assert TARGETS.candidate(edge) == "ChatGPT in a browser"
     assert TARGETS.match(edge) == "ChatGPT in a browser"
+
+
+@pytest.mark.parametrize(
+    "bundle, title, expected",
+    [
+        ("com.anthropic.claudefordesktop", "Claude", "Claude Desktop"),
+        ("com.openai.codex", "ChatGPT", "ChatGPT Desktop"),
+        ("com.apple.safari", "Claude", "Claude in a browser"),
+        ("com.google.chrome", "Fix my parser - Claude", "Claude in a browser"),
+        ("com.apple.safari", "Google Gemini", "Gemini in a browser"),
+        ("ai.perplexity.comet", "Google Gemini - Comet - Life", "Gemini in a browser"),
+        ("ai.perplexity.comet", "AmithChatriki/prompt-dlp - Comet - Life", None),
+        ("com.apple.safari", "Inbox (3) - Gmail", None),
+        ("com.apple.textedit", "Claude notes", None),
+    ],
+)
+def test_macos_apps_are_matched_by_bundle_id(bundle, title, expected):
+    assert TARGETS.match(Window(bundle, title)) == expected
+
+
+def test_safari_is_matched_on_the_address():
+    safari = Window("com.apple.safari", "Sign in or create an account | Claude.ai")
+    assert TARGETS.needs_address(safari)
+    assert TARGETS.match(safari, "https://claude.ai/login") == "Claude in a browser"
+    assert TARGETS.match(safari, "https://www.apple.com/in/") is None
+
+
+def test_covers_is_by_app_alone():
+    assert TARGETS.covers("com.apple.Safari")
+    assert TARGETS.covers("com.anthropic.claudefordesktop")
+    assert not TARGETS.covers("com.apple.textedit")

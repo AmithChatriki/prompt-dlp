@@ -14,6 +14,8 @@ dev = ["pytest>=8", "hypothesis>=6.100", "faker>=25"]
 # The tray app, and UI Automation for browsers matched by address. None of
 # them makes network calls.
 windows = ["pystray>=0.19", "pillow>=10", "uiautomation>=2.0"]
+# Apple's frameworks from Python: AppKit, Quartz event taps, Accessibility.
+macos = ["pyobjc-framework-Cocoa>=10.3", "pyobjc-framework-Quartz>=10.3", "pyobjc-framework-ApplicationServices>=10.3", "pyobjc-framework-UserNotifications>=10.3", "pyobjc-framework-ServiceManagement>=10.3", "pystray>=0.19", "pillow>=10"]
 
 [project.scripts]
 prompt-dlp = "prompt_dlp.__main__:main"

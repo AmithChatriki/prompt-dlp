@@ -62,6 +62,13 @@ class TargetList:
                 return target.name
         return None
 
+    def covers(self, process: str) -> bool:
+        """True if any target is in this app, whatever its window title. The
+        macOS event tap decides on this alone, because reading a title there
+        is an accessibility call that a hung app can stall."""
+        process = process.lower()
+        return any(process in target.processes for target in self.targets)
+
     def candidate(self, window: Window) -> str | None:
         """For the keyboard hook, which cannot look up an address: a window
         that may be a target. Every window of an address browser may be."""
